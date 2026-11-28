@@ -148,6 +148,15 @@
   .chip{white-space:nowrap}
   .legend-row .zname,.legend-sum .zname{white-space:nowrap}
   .legend-row .zcount,.legend-sum .zcount{white-space:nowrap;font-size:12px}
+  .mtabs{padding:2px;gap:2px}
+  .mtab{display:inline-flex;align-items:center;padding:5px 11px;border-radius:9px;font-size:12.5px;font-weight:700;
+    color:var(--ink-soft);text-decoration:none;white-space:nowrap}
+  .mtab.on{background:var(--accent);color:var(--accent-ink)}
+  #lockBtn.on{background:var(--accent);color:var(--accent-ink)}
+  body.locked .rz,body.locked .colgrip{display:none}
+  body.locked .it{cursor:pointer}
+  .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .it.armed{transform-origin:center;filter:drop-shadow(0 0 0 var(--accent)) drop-shadow(0 4px 12px rgba(31,78,95,.55))}
   .chip.manual{font-weight:500;font-size:11.5px;color:var(--ink-soft);background:transparent;border-color:var(--line)}
   .chip.manual.active{color:var(--accent);border-color:var(--accent)}
   .legend-total{margin-top:9px;padding-top:7px;border-top:1px solid var(--line);
@@ -175,7 +184,7 @@
   }
 
   /* כל פריט על המפה */
-  .it{position:absolute;transform-origin:center center;cursor:grab;touch-action:none;
+  .it{position:absolute;transform-origin:center center;cursor:grab;touch-action:pan-x pan-y;
       display:flex;align-items:center;justify-content:center}
   .it.dragging{cursor:grabbing;z-index:50;filter:drop-shadow(0 6px 10px rgba(43,33,23,.35))}
   .it.sel{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:6px}
@@ -389,6 +398,9 @@
     <span class="sep"></span>
     <label class="zoom-wrap" title="זום"><span class="i">🔍</span>
       <input type="range" id="zoom" min="25" max="140" value="100" aria-label="זום"></label>
+    <span class="sep"></span>
+    <button class="btn" id="lockBtn" title="נעילה: שום דבר לא זז בגרירה">
+      <span class="i">🔓</span><span class="t">נעילה</span></button>
   </div>
 
   <div class="cluster" role="group" aria-label="הפקה">
@@ -422,6 +434,10 @@
 </header>
 
 <div class="toolbar" dir="rtl">
+  <div class="cluster mtabs" role="tablist" aria-label="מפות">
+    <a class="mtab" id="tab0" href="./" role="tab">המפה הקיימת</a>
+    <a class="mtab" id="tabS" href="./?t=s" role="tab">שיבוץ לפי כיתות</a>
+  </div>
   <div class="cluster" role="group" aria-label="הוספת פריט">
     <span class="lbl">הוספה</span>
     <button class="btn" data-add="bench"><span class="i">🪑</span><span class="t">ספסל</span></button>
@@ -447,7 +463,7 @@
       <b>שיבוץ כיתה:</b> לחיצה על כיתה בסרגל משבצת לה גוש רציף של ספסלים פנויים לפי מספר התלמידים (מלמעלה בצד שמאל). לחיצה נוספת — משבצת מחדש; Ctrl+Z מחזיר. לצביעה בעצמכם — "צביעה ידנית".<br>
       <b>טורים ושורות:</b> האפליקציה מזהה כל טור ורצף על המפה ושומרת עליו. לחיצה על ספסל מסמנת את הטור שלו במסגרת, ומעליו מופיעה ידית — גוררים אותה ו<b>כל הטור זז יחד</b> (גם Shift+גרירה על ספסל).<br>
       <b>מה נשמר:</b> שינוי מספר הכיסאות <b>מתמרכז בטור</b> ולא חורג ממנו; <b>שכפול</b> נכנס לתוך הטור ודוחף את ההמשך; <b>מחיקה</b> סוגרת את הרווח; ספסל שמוסיפים מהסרגל נכנס בסוף הטור המסומן.<br>
-      <b>גרירה:</b> תופסים כל פריט וגוררים לאן שרוצים. הפריטים נצמדים זה לזה ומתיישרים אוטומטית.<br>
+      <b>גרירה:</b> בעכבר — תופסים וגוררים. <b>בטלפון — לחיצה ארוכה</b> על הפריט ואז גוררים; החלקה רגילה רק גוללת את המפה. <b>🔒 נעילה</b> — שום דבר לא זז. הפריטים נצמדים זה לזה ומתיישרים אוטומטית.<br>
       <b>לשחרר פריט:</b> בחלון העריכה מכבים את <b>"מגנט"</b> — הוא יוצא מהמבנה ונשאר חופשי. ל<b>הזזה חופשית חד־פעמית</b> מחזיקים <b>Alt</b> בגרירה.<br>
       <b>סיבוב:</b> בוחרים פריט ולוחצים <b>R</b>. <b>קירות:</b> הידיות הכחולות מותחות את החדר. <b>חיצים:</b> הזזה פיקסל־פיקסל.
     </div>
@@ -484,7 +500,7 @@
 </dialog>
 
 <script>
-const SITE_MAP = {"v":2,"rev":"site-2026-11-28","title":"מפת בית המדרש","room":{"w":1255,"h":910},"items":[{"id":"hjwkoylg","type":"bench","rot":0,"free":false,"x":155,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"09ohed1h","type":"bench","rot":0,"free":false,"x":155,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mbybfsvb","type":"bench","rot":0,"free":false,"x":155,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"cz8bev9m","type":"bench","rot":0,"free":false,"x":155,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4snhmgcf","type":"bench","rot":0,"free":false,"x":155,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0jo1cisy","type":"bench","rot":0,"free":false,"x":155,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5epp85h6","type":"bench","rot":0,"free":false,"x":155,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4w5rdvsz","type":"bench","rot":0,"free":false,"x":155,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"who3kwc6","type":"bench","rot":0,"free":false,"x":155,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2utk11dk","type":"bench","rot":0,"free":false,"x":155,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dis4v3xx","type":"bench","rot":0,"free":false,"x":155,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vuov6nf0","type":"bench","rot":0,"free":false,"x":155,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4adzos2d","type":"bench","rot":0,"free":false,"x":155,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxaatdlk","type":"bench","rot":0,"free":false,"x":355,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4z2fual3","type":"bench","rot":0,"free":false,"x":355,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2jxu57fw","type":"bench","rot":0,"free":false,"x":355,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ccwj5yit","type":"bench","rot":0,"free":false,"x":355,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"h6139nb8","type":"bench","rot":0,"free":false,"x":355,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y598v0j0","type":"bench","rot":0,"free":false,"x":355,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"3pouij74","type":"bench","rot":0,"free":false,"x":355,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9idi7rl6","type":"bench","rot":0,"free":false,"x":355,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n2cqc7eu","type":"bench","rot":0,"free":false,"x":355,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"noi09h7w","type":"bench","rot":0,"free":false,"x":355,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"bw623y0t","type":"bench","rot":0,"free":false,"x":355,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"fjt60q3g","type":"bench","rot":0,"free":false,"x":355,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vrlwe8je","type":"bench","rot":0,"free":false,"x":355,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"1c5qwlxn","type":"bench","rot":0,"free":false,"x":330,"y":820,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"gd3x9gwl","type":"bench","rot":0,"free":false,"x":511,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"4tswkbtg","type":"bench","rot":0,"free":false,"x":550,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"yxsy0qeo","type":"bench","rot":0,"free":false,"x":550,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ehkqdgcr","type":"bench","rot":0,"free":false,"x":550,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"6dxbmvlx","type":"bench","rot":0,"free":false,"x":550,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"oqo2yndd","type":"bench","rot":0,"free":false,"x":550,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9vwj930q","type":"bench","rot":0,"free":false,"x":550,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q0sonipp","type":"bench","rot":0,"free":false,"x":550,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ui8giknr","type":"bench","rot":0,"free":false,"x":550,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ndnu3hrz","type":"bench","rot":0,"free":false,"x":550,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n3qp7rua","type":"bench","rot":0,"free":false,"x":550,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"k7lxvhlr","type":"bench","rot":0,"free":false,"x":765,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"jn7ng1n7","type":"bench","rot":0,"free":false,"x":765,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ey5ymesy","type":"bench","rot":0,"free":false,"x":765,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"gsxwcde6","type":"bench","rot":0,"free":false,"x":765,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"wgers2ye","type":"bench","rot":0,"free":false,"x":765,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"usihc08r","type":"bench","rot":0,"free":false,"x":765,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"d6rr3lmx","type":"bima","rot":0,"free":false,"x":745,"y":480},{"id":"g8olzi1l","type":"bench","rot":0,"free":false,"x":765,"y":540,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5568sg7k","type":"bench","rot":0,"free":false,"x":765,"y":590,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w4p7j7ln","type":"bench","rot":0,"free":false,"x":765,"y":640,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mtctsyl4","type":"bench","rot":0,"free":false,"x":765,"y":690,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"srcn7kfa","type":"bench","rot":0,"free":false,"x":765,"y":740,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y65m87zr","type":"bench","rot":90,"free":false,"x":910,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxuwdoo1","type":"bench","rot":90,"free":false,"x":960,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"xhzv0kr6","type":"bench","rot":90,"free":false,"x":1010,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qia9r0qu","type":"bench","rot":90,"free":false,"x":1060,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vzl9lulg","type":"bench","rot":90,"free":false,"x":1110,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dl6up5ja","type":"bench","rot":90,"free":false,"x":1160,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0s15dmg0","type":"bench","rot":90,"free":false,"x":860,"y":112,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ff51u9x3","type":"bench","rot":90,"free":false,"x":910,"y":305,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"eltgz4oj","type":"bench","rot":90,"free":false,"x":960,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q3ue5kbr","type":"bench","rot":90,"free":false,"x":1010,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"isp9qo5x","type":"bench","rot":0,"free":false,"x":945,"y":415,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"4sc7pxfi","type":"bench","rot":0,"free":false,"x":945,"y":465,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"nw4koiuj","type":"table","rot":90,"free":false,"x":930,"y":630,"chairs":20,"zone":""},{"id":"5nvcimpk","type":"bench","rot":0,"free":false,"x":1091,"y":416,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"crlcfaq9","type":"aron","rot":0,"free":false,"x":620,"y":62},{"id":"w21mhueb","type":"seat","rot":0,"free":false,"x":770,"y":62,"label":"הרב שלום","zone":""},{"id":"5s9z8o8d","type":"door","rot":90,"free":false,"x":1216,"y":480,"label":"כניסה"},{"id":"3thsj8ti","type":"door","rot":0,"free":false,"x":745,"y":861,"label":"כניסה"},{"id":"ewjdoq3o","type":"bench","rot":90,"free":false,"x":1060,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w1hgsckh","type":"bench","rot":90,"free":false,"x":1110,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"23fr8ro8","type":"bench","rot":90,"free":false,"x":1160,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"hcb9imp0","type":"bench","rot":0,"free":false,"x":550,"y":720,"chairs":4,"zone":"","split":false,"zoneB":""}],"zoneColors":{}};
+const SITE_MAP = {"v":2,"rev":"site-2026-09-07b","title":"מפת בית המדרש","room":{"w":1475,"h":910},"items":[{"id":"hjwkoylg","type":"bench","rot":0,"free":false,"x":155,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"09ohed1h","type":"bench","rot":0,"free":false,"x":155,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mbybfsvb","type":"bench","rot":0,"free":false,"x":155,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"cz8bev9m","type":"bench","rot":0,"free":false,"x":155,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4snhmgcf","type":"bench","rot":0,"free":false,"x":155,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0jo1cisy","type":"bench","rot":0,"free":false,"x":155,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5epp85h6","type":"bench","rot":0,"free":false,"x":155,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4w5rdvsz","type":"bench","rot":0,"free":false,"x":155,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"who3kwc6","type":"bench","rot":0,"free":false,"x":155,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2utk11dk","type":"bench","rot":0,"free":false,"x":155,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dis4v3xx","type":"bench","rot":0,"free":false,"x":155,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vuov6nf0","type":"bench","rot":0,"free":false,"x":155,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4adzos2d","type":"bench","rot":0,"free":false,"x":155,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxaatdlk","type":"bench","rot":0,"free":false,"x":355,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4z2fual3","type":"bench","rot":0,"free":false,"x":355,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2jxu57fw","type":"bench","rot":0,"free":false,"x":355,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ccwj5yit","type":"bench","rot":0,"free":false,"x":355,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"h6139nb8","type":"bench","rot":0,"free":false,"x":355,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y598v0j0","type":"bench","rot":0,"free":false,"x":355,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"3pouij74","type":"bench","rot":0,"free":false,"x":355,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9idi7rl6","type":"bench","rot":0,"free":false,"x":355,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n2cqc7eu","type":"bench","rot":0,"free":false,"x":355,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"noi09h7w","type":"bench","rot":0,"free":false,"x":355,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"bw623y0t","type":"bench","rot":0,"free":false,"x":355,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"fjt60q3g","type":"bench","rot":0,"free":false,"x":355,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vrlwe8je","type":"bench","rot":0,"free":false,"x":355,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"1c5qwlxn","type":"bench","rot":0,"free":false,"x":330,"y":820,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"gd3x9gwl","type":"bench","rot":0,"free":false,"x":511,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"4tswkbtg","type":"bench","rot":0,"free":false,"x":550,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"yxsy0qeo","type":"bench","rot":0,"free":false,"x":550,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ehkqdgcr","type":"bench","rot":0,"free":false,"x":550,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"6dxbmvlx","type":"bench","rot":0,"free":false,"x":550,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"oqo2yndd","type":"bench","rot":0,"free":false,"x":550,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9vwj930q","type":"bench","rot":0,"free":false,"x":550,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q0sonipp","type":"bench","rot":0,"free":false,"x":550,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ui8giknr","type":"bench","rot":0,"free":false,"x":550,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ndnu3hrz","type":"bench","rot":0,"free":false,"x":550,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n3qp7rua","type":"bench","rot":0,"free":false,"x":550,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"k7lxvhlr","type":"bench","rot":0,"free":false,"x":765,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"jn7ng1n7","type":"bench","rot":0,"free":false,"x":765,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ey5ymesy","type":"bench","rot":0,"free":false,"x":765,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"gsxwcde6","type":"bench","rot":0,"free":false,"x":765,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"wgers2ye","type":"bench","rot":0,"free":false,"x":765,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"usihc08r","type":"bench","rot":0,"free":false,"x":765,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"d6rr3lmx","type":"bima","rot":0,"free":false,"x":745,"y":480},{"id":"g8olzi1l","type":"bench","rot":0,"free":false,"x":765,"y":540,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5568sg7k","type":"bench","rot":0,"free":false,"x":765,"y":590,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w4p7j7ln","type":"bench","rot":0,"free":false,"x":765,"y":640,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mtctsyl4","type":"bench","rot":0,"free":false,"x":765,"y":690,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"srcn7kfa","type":"bench","rot":0,"free":false,"x":765,"y":740,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y65m87zr","type":"bench","rot":90,"free":false,"x":910,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxuwdoo1","type":"bench","rot":90,"free":false,"x":960,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"xhzv0kr6","type":"bench","rot":90,"free":false,"x":1010,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qia9r0qu","type":"bench","rot":90,"free":false,"x":1060,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vzl9lulg","type":"bench","rot":90,"free":false,"x":1110,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dl6up5ja","type":"bench","rot":90,"free":false,"x":1160,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0s15dmg0","type":"bench","rot":90,"free":false,"x":860,"y":112,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ff51u9x3","type":"bench","rot":90,"free":false,"x":910,"y":305,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"eltgz4oj","type":"bench","rot":90,"free":false,"x":960,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q3ue5kbr","type":"bench","rot":90,"free":false,"x":1010,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"isp9qo5x","type":"bench","rot":0,"free":false,"x":945,"y":415,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"4sc7pxfi","type":"bench","rot":0,"free":false,"x":945,"y":465,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"nw4koiuj","type":"table","rot":90,"free":false,"x":930,"y":630,"chairs":20,"zone":""},{"id":"5nvcimpk","type":"bench","rot":0,"free":false,"x":1091,"y":416,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"crlcfaq9","type":"aron","rot":0,"free":false,"x":620,"y":62},{"id":"w21mhueb","type":"seat","rot":0,"free":false,"x":770,"y":62,"label":"הרב שלום","zone":""},{"id":"5s9z8o8d","type":"door","rot":90,"free":false,"x":1436,"y":480,"label":"כניסה"},{"id":"3thsj8ti","type":"door","rot":0,"free":false,"x":745,"y":861,"label":"כניסה"},{"id":"ewjdoq3o","type":"bench","rot":90,"free":false,"x":1060,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w1hgsckh","type":"bench","rot":90,"free":false,"x":1110,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"23fr8ro8","type":"bench","rot":90,"free":false,"x":1160,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"hcb9imp0","type":"bench","rot":0,"free":false,"x":550,"y":720,"chairs":4,"zone":"","split":false,"zoneB":""}],"zoneColors":{}};
 const SITE_REV = SITE_MAP.rev;
 </script>
 <script>
@@ -512,6 +528,12 @@ const clampInt = (v, lo, hi, dflt) => {
 };
 const GRID = 5;
 const snap = n => Math.round(n / GRID) * GRID;
+
+/* ---------- לשונית: המפה הקיימת / שיבוץ לפי כיתות ---------- */
+/* ?t=s — לשונית נפרדת שמתחילה מאפס, עם שמירה, גרסאות ומכשיר משלה.
+   המפה הקיימת (בלי פרמטר) עובדת בדיוק כמו קודם — בלי שיבוץ אוטומטי. */
+const TAB = (() => { try{ return new URLSearchParams(location.search).get("t") === "s" ? "s" : ""; }catch(e){ return ""; } })();
+const tabUrl = () => location.origin + location.pathname + (TAB ? "?t=s" : "");
 
 /* ---------- כיתות וצבעים ---------- */
 const GRADES = ["ז","ח"], NUMS = [1,2,3,4,5,6,7];
@@ -658,7 +680,15 @@ function blankState(){
   items.push(mkItem("aron", 400, 62));
   return { v:2, rev: rid(), title:"מפת בית המדרש", room:{ w:900, h:700 }, items, zoneColors:{} };
 }
-function defaultState(){ return normalize(clone(SITE_MAP)); }
+function defaultState(){
+  const d = normalize(clone(SITE_MAP));
+  /* בלשונית השיבוץ — הקיר הימני צמוד לספסלים, ובלי שום סימון */
+  if (TAB){
+    trimOldRight(d);
+    for (const it of d.items){ if ("zone" in it) it.zone = ""; if ("zoneB" in it){ it.zoneB = ""; it.split = false; } }
+  }
+  return d;
+}
 
 const ROT = v => [0,90,180,270].includes(v) ? v : 0;
 function normalize(d){
@@ -694,7 +724,6 @@ function normalize(d){
     }
   }
   if (!out.items.length) return blankState();
-  trimOldRight(out);
   return out;
 }
 /* מפת האתר הייתה ברוחב 1475 עם רצועת רצפה ריקה מימין. מפה בדיוק ברוחב הזה,
@@ -1145,7 +1174,7 @@ function renderMap(){
 }
 
 /* ---------- מספר התלמידים לכל כיתה (מהגיליון, דרך השרת — מספרים בלבד) ---------- */
-const CNT = { st: "load", c: {}, at: "", miss: [], why: "" };
+const CNT = { st: TAB ? "load" : "off", c: {}, at: "", miss: [], why: "" };
 let manualPaint = false;      /* "צביעה ידנית" — הכפתור הקטן שבסרגל */
 let autoMsg = null;           /* תוצאת השיבוץ האחרון — מוצגת במקרא */
 const autoOn = () => CNT.st === "ok" && !manualPaint;
@@ -1248,7 +1277,8 @@ function renderLegend(t){
   body.innerHTML = "";
   const agg = zoneAgg();
 
-  /* שורת המקור — מצב רשימת התלמידים + רענון */
+  /* שורת המקור — מצב רשימת התלמידים + רענון (רק בלשונית השיבוץ) */
+  if (CNT.st !== "off"){
   const src = el("div", "legend-src" + (CNT.st === "err" ? " err" : ""));
   src.appendChild(el("span", "", CNT.st === "load" ? "טוען את מספר התלמידים…"
     : CNT.st === "ok" ? `מספר התלמידים מהגיליון${CNT.at ? " · " + CNT.at.slice(11) : ""}` +
@@ -1260,6 +1290,7 @@ function renderLegend(t){
   rf.addEventListener("click", e => { e.stopPropagation(); loadCounts(true); });
   src.appendChild(rf);
   body.appendChild(src);
+  }
 
   if (autoMsg){
     const m = autoMsg, zl = zLabel(m.z);
@@ -1359,6 +1390,7 @@ function setPaint(z){
 
 /* נקרא בכל פתיחה ובכפתור הרענון. נכשל — המפה עובדת כרגיל, בלי שיבוץ אוטומטי. */
 async function loadCounts(force){
+  if (!TAB) return;
   const prev = CNT.st;
   CNT.st = "load"; renderLegend(totals()); renderChips();
   const params = { lapid: "cnt" };
@@ -1407,12 +1439,62 @@ function startRunDrag(run, e, sc){
   return { kind:"run", members, sx:e.clientX, sy:e.clientY, sc, moved:false };
 }
 
+/* נעילה — במכשיר הזה בלבד. נעול: לחיצה פותחת/צובעת, שום דבר לא זז. */
+let locked = (() => { try{ return localStorage.getItem("beit-midrash-lock") === "1"; }catch(e){ return false; } })();
+function paintLock(){
+  document.body.classList.toggle("locked", locked);
+  const b = $("#lockBtn");
+  b.classList.toggle("on", locked);
+  b.querySelector(".i").textContent = locked ? "🔒" : "🔓";
+  btnText(b, locked ? "נעול" : "נעילה");
+  b.title = locked ? "המפה נעולה — לחיצה משחררת" : "נעילה: שום דבר לא זז בגרירה";
+}
+$("#lockBtn").addEventListener("click", () => {
+  locked = !locked;
+  try{ localStorage.setItem("beit-midrash-lock", locked ? "1" : "0"); }catch(e){}
+  paintLock();
+  idleBadge("", locked ? "המפה נעולה — אפשר לגלול בחופשיות" : "הנעילה שוחררה");
+});
+paintLock();
+(function(){
+  const a = $(TAB ? "#tabS" : "#tab0");
+  if (a){ a.classList.add("on"); a.setAttribute("aria-selected", "true"); }
+})();
+
+/* במגע: לחיצה קצרה = בחירה, גרירה = גלילה, לחיצה ארוכה = הרמת הפריט */
+const LONG_MS = 450, SLOP = 9;
+let pend = null;
+function pendClear(){ if (pend){ clearTimeout(pend.t); if (pend.node) pend.node.classList.remove("armed"); } pend = null; }
+document.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false });
+
 $("#map").addEventListener("pointerdown", e => {
   const rz = e.target.closest(".rz");
   const grip = e.target.closest(".colgrip");
   const node = e.target.closest(".it");
   if (!rz && !node && !grip) return;
   if (e.target.isContentEditable) return;
+  const mouse = e.pointerType === "mouse";
+  if (node && !rz && !grip && (locked || !mouse)){
+    const it = findItem(node.dataset.id);
+    if (!it) return;
+    pendClear();
+    pend = { id: it.id, node, sx: e.clientX, sy: e.clientY, pid: e.pointerId, t: null };
+    if (!locked) pend.t = setTimeout(() => {
+      if (!pend || pend.id !== it.id) return;
+      const sc = zoomScale(), cur = findItem(pend.id);
+      if (!cur) return pendClear();
+      drag = { kind:"item", id:cur.id, node:pend.node, sx:pend.sx, sy:pend.sy, sc,
+               x0:cur.x, y0:cur.y, moved:false, noSnap:false, last:null, touch:true };
+      pend.node.classList.add("dragging");
+      try{ pend.node.setPointerCapture(pend.pid); }catch(err){}
+      try{ if (navigator.vibrate) navigator.vibrate(15); }catch(err){}
+      setSel(cur.id);
+      pend = null;
+    }, LONG_MS);
+    if (!locked) node.classList.add("armed");
+    return;
+  }
+  if (locked) return;
   e.preventDefault();
   const sc = zoomScale();
   if (grip){
@@ -1439,6 +1521,11 @@ $("#map").addEventListener("pointerdown", e => {
 });
 
 window.addEventListener("pointermove", e => {
+  if (pend && !drag){
+    /* זז לפני הלחיצה הארוכה — זו גלילה */
+    if (Math.abs(e.clientX - pend.sx) > SLOP || Math.abs(e.clientY - pend.sy) > SLOP) pendClear();
+    return;
+  }
   if (!drag) return;
   const dx = (e.clientX - drag.sx) / drag.sc, dy = (e.clientY - drag.sy) / drag.sc;
   if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
@@ -1472,10 +1559,19 @@ window.addEventListener("pointermove", e => {
   }
 });
 
+window.addEventListener("pointercancel", () => {
+  pendClear();
+  if (drag){ const d = drag; drag = null; hideGuides(); if (d.node) d.node.classList.remove("dragging"); renderAll(); }
+});
 window.addEventListener("pointerup", e => {
+  if (pend && !drag){
+    const p = pend; pendClear();
+    handleTap({ kind: "item", id: p.id });
+    return;
+  }
   if (!drag) return;
   const d = drag; drag = null;
-  if (d.kind === "item") d.node.classList.remove("dragging");
+  if (d.kind === "item"){ d.node.classList.remove("dragging", "armed"); }
   if (!d.moved){ handleTap(d); return; }
   const dx = (e.clientX - d.sx) / d.sc, dy = (e.clientY - d.sy) / d.sc;
   if (d.kind === "run"){
@@ -1563,7 +1659,7 @@ document.addEventListener("keydown", e => {
   if (e.target.isContentEditable || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
   if (e.key === "Escape"){ closePop(); manualPaint = false; setPaint(null); selId = null; renderAll(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); undo(); return; }
-  if (!selId) return;
+  if (!selId || locked) return;
   if (e.key.toLowerCase() === "r"){ e.preventDefault(); rotate(selId); return; }
   const step = e.shiftKey ? 10 : 1;
   const moves = { ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step] };
@@ -1961,13 +2057,13 @@ $("#pdfBtn").addEventListener("click", exportPdf);
 /* ---------- שמירה, קישור ושליחה ---------- */
 const badge = $("#saveBadge");
 function setBadge(cls, txt){ badge.className = "save-badge " + cls; badge.textContent = txt; }
-const LS_KEY = "beit-midrash-map-v2";
+const LS_KEY = "beit-midrash-map-v2" + (TAB ? "-" + TAB : "");
 
 const LS_KEY_V1 = "beit-midrash-map";
 function readStore(){
   try{
     let raw = localStorage.getItem(LS_KEY);
-    if (!raw){
+    if (!raw && !TAB){
       /* מפה שנשמרה בגרסה הקודמת — נקלטת ומומרת, כדי שלא תיעלם */
       const old = localStorage.getItem(LS_KEY_V1);
       if (old){
@@ -1977,6 +2073,7 @@ function readStore(){
       }
       return null;
     }
+    if (!raw) return null;
     const p = JSON.parse(raw);
     if (p && p.state) return { siteRev: p.siteRev || null, edited: !!p.edited, state: p.state, srvRev: p.srvRev || "" };
     return { siteRev: null, edited: true, state: p };
@@ -2037,9 +2134,11 @@ async function srvGet(){
   let err;
   for (const b of order){
     try{
-      const d = await jsonp(b, { lapid: "get" });
+      const d = await jsonp(b, TAB ? { lapid: "get", m: TAB } : { lapid: "get" });
       /* שרת שעוד לא מכיר את המפה עונה בלי rev — לא נוגעים בו */
       if (!d || d.status !== "ok" || typeof d.rev !== "string") throw new Error((d && d.message) || "bad");
+      /* שרת שעוד לא מכיר לשוניות עונה עם המפה הקיימת — לא נוגעים בה מכאן */
+      if (TAB && d.m !== TAB) throw new Error("tab");
       srv.via = b === SRV_VIA;
       return d;
     }catch(e){ err = e; }
@@ -2083,8 +2182,9 @@ async function pushNow(){
   const mine = state.rev;
   let res = null, ok = false;
   try{
-    res = await srvPost({ action: "lapidput", map: JSON.stringify(state), rev: mine, base: srv.rev, dev: DEV });
-    if (res && res.status === "ok"){ ok = true; srv.rev = mine; }
+    res = await srvPost(Object.assign({ action: "lapidput", map: JSON.stringify(state), rev: mine, base: srv.rev, dev: DEV },
+                                      TAB ? { m: TAB } : {}));
+    if (res && res.status === "ok" && (!TAB || res.m === TAB)){ ok = true; srv.rev = mine; }
     else if (res && res.status === "conflict"){
       /* מישהו אחר שמר בינתיים — הגרסה שלו היא האחרונה. */
       srv.busy = false;
@@ -2175,7 +2275,7 @@ $("#sendBtn").addEventListener("click", async () => {
   const btn = $("#sendBtn"), label = btnTextOf(btn);
   btn.disabled = true; btnText(btn, "מכין…");
   try{
-    const url = location.origin + location.pathname;
+    const url = tabUrl();
     const t = totals();
     const text = `מפת בית המדרש – ${t.seats} מקומות, ${t.benches} ספסלים.\nלצפייה ולעריכה:\n${url}`;
     if (navigator.share){
@@ -2192,7 +2292,7 @@ $("#sendBtn").addEventListener("click", async () => {
 $("#shareBtn").addEventListener("click", async () => {
   const btn = $("#shareBtn");
   try{
-    const url = location.origin + location.pathname;
+    const url = tabUrl();
     const done = () => { btnText(btn, "הועתק ✓");
       setTimeout(() => { btnText(btn, "קישור"); }, 2200); };
     if (navigator.clipboard && navigator.clipboard.writeText){
@@ -2234,7 +2334,7 @@ $("#doImport").addEventListener("click", () => {
 
 /* ---------- טעינה ---------- */
 (async function boot(){
-  const m = (location.hash || "").match(/[#&]m=([A-Za-z0-9\-_]+)/);
+  const m = !TAB && (location.hash || "").match(/[#&]m=([A-Za-z0-9\-_]+)/);
   let source = "site";
   if (m){ try{ state = normalize(await decodeState(m[1])); source = "link"; }catch(e){} }
   if (source !== "link"){
@@ -2252,7 +2352,7 @@ $("#doImport").addEventListener("click", () => {
   fitToScreen();
   syncUrlSoon();
   connect(source);
-  loadCounts(false);
+  if (TAB) loadCounts(false);
 })();
 
 /* החיבור לשרת בפתיחה. השרת קובע — חוץ משני מקרים:
