@@ -146,6 +146,9 @@
   .legend-note.bad{background:transparent;border:1.5px solid var(--danger);color:var(--danger);font-weight:600}
   .legend-note .nx{position:absolute;left:5px;top:4px;border:0;background:none;color:inherit;cursor:pointer;font-size:12px;padding:0 2px}
   .chip{white-space:nowrap}
+  #room > .ztag{top:auto;right:auto;transform:translate(-50%,-50%);z-index:45;pointer-events:none;
+    font-size:20px;line-height:26px;padding:1px 12px;border:2.5px solid;font-weight:900;
+    box-shadow:0 2px 6px rgba(43,33,23,.35);opacity:1}
   .legend-row .zname,.legend-sum .zname{white-space:nowrap}
   .legend-row .zcount,.legend-sum .zcount{white-space:nowrap;font-size:12px}
   .mtabs{padding:2px;gap:2px}
@@ -254,7 +257,7 @@
   body.printing .colframe,body.printing .colgrip{display:none}
 
   /* מסגרת אזור כיתה */
-  .zcluster{position:absolute;border:2px solid;border-radius:12px;pointer-events:none;z-index:0}
+  .zcluster{position:absolute;border:2.5px solid;border-radius:10px;pointer-events:none;z-index:0}
   .ztag{position:absolute;top:-11px;right:-6px;font-size:11.5px;font-weight:700;padding:1px 8px;
     border-radius:99px;border:1.5px solid rgba(0,0,0,.4);direction:rtl;line-height:16px;
     color:#241A10;background:#fff;box-shadow:0 1px 2px rgba(43,33,23,.2);white-space:nowrap}
@@ -1065,7 +1068,8 @@ function renderItems(room){
 
 /* מסגרות כיתה — מקבצות פריטים סמוכים של אותה כיתה */
 function renderClusters(room, pieces){
-  const PAD = 9, NEAR = 34;
+  /* מסגרות צמודות (לא עולות על הכיתה הסמוכה), וטורים נפרדים לא מתאחדים למסגרת אחת */
+  const PAD = 3, NEAR = 16;
   for (const z in pieces){
     const list = pieces[z];
     const seen = new Set(), groups = [];
@@ -1092,13 +1096,13 @@ function renderClusters(room, pieces){
       box.style.left = L + "px"; box.style.top = T + "px";
       box.style.width = (R - L) + "px"; box.style.height = (B - T) + "px";
       box.style.borderColor = zs.border;
-      box.style.background = zs.fill;
-      box.style.opacity = ".55";
+      box.style.background = zs.fill.replace(")", " / .45)");
+      room.appendChild(box);
+      /* שם הכיתה במרכז האזור, מעל הספסלים, בצבע מלא — קריא גם בזום קטן בטלפון */
       const tag = el("span", "ztag", `${zLabel(z)} · ${seats}`);
       tag.style.background = zs.fill; tag.style.borderColor = zs.border;
-      tag.style.opacity = "1";
-      box.appendChild(tag);
-      room.appendChild(box);
+      tag.style.left = ((L + R) / 2) + "px"; tag.style.top = ((T + B) / 2) + "px";
+      room.appendChild(tag);
     }
   }
 }
