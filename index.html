@@ -1178,10 +1178,11 @@ function renderMap(){
 }
 
 /* ---------- מספר התלמידים לכל כיתה (מהגיליון, דרך השרת — מספרים בלבד) ---------- */
-const CNT = { st: TAB ? "load" : "off", c: {}, at: "", miss: [], why: "" };
+/* המקרא עם מספר התלמידים — בשתי הלשוניות; השיבוץ האוטומטי — רק בלשונית השיבוץ */
+const CNT = { st: "load", c: {}, at: "", miss: [], why: "" };
 let manualPaint = false;      /* "צביעה ידנית" — הכפתור הקטן שבסרגל */
 let autoMsg = null;           /* תוצאת השיבוץ האחרון — מוצגת במקרא */
-const autoOn = () => CNT.st === "ok" && !manualPaint;
+const autoOn = () => !!TAB && CNT.st === "ok" && !manualPaint;
 const studentsOf = z => CNT.st === "ok" ? (CNT.c[z] || 0) : null;
 
 /* כל הספסלים של המפה בסדר סריקה קבוע: טור אחר טור, מלמעלה בצד שמאל.
@@ -1287,7 +1288,8 @@ function renderLegend(t){
   src.appendChild(el("span", "", CNT.st === "load" ? "טוען את מספר התלמידים…"
     : CNT.st === "ok" ? `מספר התלמידים מהגיליון${CNT.at ? " · " + CNT.at.slice(11) : ""}` +
         (CNT.miss.length ? ` · לא נמצא טאב: ${CNT.miss.map(g => "שכבה " + g).join(", ")}` : "")
-    : "רשימת התלמידים לא זמינה כרגע — השיבוץ האוטומטי לא פועל. אפשר לצבוע ידנית."));
+    : TAB ? "רשימת התלמידים לא זמינה כרגע — השיבוץ האוטומטי לא פועל. אפשר לצבוע ידנית."
+          : "רשימת התלמידים לא זמינה כרגע."));
   const rf = el("button", "rf", "⟳ רענון");
   rf.title = "קריאה מחדש של מספר התלמידים מהגיליון";
   rf.disabled = CNT.st === "load";
@@ -1315,7 +1317,7 @@ function renderLegend(t){
   const withCnt = CNT.st === "ok";
   const used = ZONES.filter(z => agg[z] || (withCnt && CNT.c[z]));
   if (!used.length){
-    body.appendChild(el("div", "legend-empty", withCnt
+    body.appendChild(el("div", "legend-empty", withCnt && TAB
       ? "עוד לא שובצו כיתות. לחצו על כיתה בסרגל למעלה — היא תשובץ אוטומטית."
       : "עוד לא שויכו כיתות. בחרו כיתה בסרגל למעלה ולחצו על ספסלים."));
   }
@@ -1378,7 +1380,7 @@ function renderChips(){
     er.addEventListener("click", () => setPaint(paintZone === "" ? null : ""));
     wrap.appendChild(er);
   }
-  if (CNT.st === "ok"){
+  if (TAB && CNT.st === "ok"){
     const mb = el("button", "chip manual" + (manualPaint ? " active" : ""), manualPaint ? "✓ צביעה ידנית" : "צביעה ידנית");
     mb.title = manualPaint ? "חזרה לשיבוץ אוטומטי" : "צביעת ספסלים בלחיצה, בלי שיבוץ אוטומטי";
     mb.addEventListener("click", () => { manualPaint = !manualPaint; setPaint(null); });
@@ -1394,7 +1396,6 @@ function setPaint(z){
 
 /* נקרא בכל פתיחה ובכפתור הרענון. נכשל — המפה עובדת כרגיל, בלי שיבוץ אוטומטי. */
 async function loadCounts(force){
-  if (!TAB) return;
   const prev = CNT.st;
   CNT.st = "load"; renderLegend(totals()); renderChips();
   const params = { lapid: "cnt" };
@@ -2356,7 +2357,7 @@ $("#doImport").addEventListener("click", () => {
   fitToScreen();
   syncUrlSoon();
   connect(source);
-  if (TAB) loadCounts(false);
+  loadCounts(false);
 })();
 
 /* החיבור לשרת בפתיחה. השרת קובע — חוץ משני מקרים:
