@@ -114,7 +114,7 @@
 
   main{display:flex;align-items:flex-start}
   .map-scroll{flex:1;overflow:auto;padding:20px;min-width:0}
-  aside.legend{width:220px;flex:none;position:sticky;top:calc(var(--topbar-h, 104px) + 10px);margin:20px 16px 20px 0;
+  aside.legend{width:248px;flex:none;position:sticky;top:calc(var(--topbar-h, 104px) + 10px);margin:20px 16px 20px 0;
     background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
   aside.legend h2{font-family:'Frank Ruhl Libre',serif;font-size:16px;font-weight:700;
     margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line)}
@@ -125,6 +125,31 @@
   .legend-row .zname{font-weight:700}
   .legend-row .zcount{margin-inline-start:auto;color:var(--ink-soft);font-variant-numeric:tabular-nums}
   .legend-empty{color:var(--ink-soft);font-size:12.5px;line-height:1.6}
+  .legend-row .zcount .ln b{color:var(--ink);font-weight:700}
+  .zdiff{display:inline-block;min-width:26px;text-align:center;margin-inline-start:6px;padding:0 5px;
+    border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid var(--line)}
+  .zdiff.neg{color:#fff;background:var(--danger);border-color:var(--danger)}
+  .zdiff.pos{color:var(--ink-soft)}
+  .zdiff.eq{color:var(--ok);border-color:var(--ok)}
+  .legend-warn{font-size:12px;font-weight:700;color:var(--danger);padding:0 0 4px 0;margin-inline-start:23px}
+  .legend-sum{display:flex;align-items:center;gap:8px;padding:5px 0 7px;margin-bottom:4px;font-size:12.5px;
+    border-bottom:1px dashed var(--line)}
+  .legend-sum .zname{font-weight:700;color:var(--ink-soft)}
+  .legend-sum .zcount{margin-inline-start:auto;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .legend-src{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-soft);margin:-2px 0 7px;line-height:1.5}
+  .legend-src.err{color:var(--danger);font-weight:600}
+  .legend-src .rf{margin-inline-start:auto;flex:none;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--ink);border-radius:8px;padding:2px 7px;font-size:11.5px;cursor:pointer}
+  .legend-src .rf:disabled{opacity:.5;cursor:default}
+  .legend-note{position:relative;font-size:12px;line-height:1.55;padding:6px 9px 6px 24px;margin:0 0 8px;
+    border-radius:9px;background:var(--accent-soft);color:var(--ink)}
+  .legend-note.bad{background:transparent;border:1.5px solid var(--danger);color:var(--danger);font-weight:600}
+  .legend-note .nx{position:absolute;left:5px;top:4px;border:0;background:none;color:inherit;cursor:pointer;font-size:12px;padding:0 2px}
+  .chip{white-space:nowrap}
+  .legend-row .zname,.legend-sum .zname{white-space:nowrap}
+  .legend-row .zcount,.legend-sum .zcount{white-space:nowrap;font-size:12px}
+  .chip.manual{font-weight:500;font-size:11.5px;color:var(--ink-soft);background:transparent;border-color:var(--line)}
+  .chip.manual.active{color:var(--accent);border-color:var(--accent)}
   .legend-total{margin-top:9px;padding-top:7px;border-top:1px solid var(--line);
     font-size:13px;display:flex;justify-content:space-between}
   .legend-total b{font-variant-numeric:tabular-nums}
@@ -262,7 +287,7 @@
     cursor:pointer;color:var(--ink)}
   .stepper button:hover{background:var(--line)}
   .stepper .val{width:36px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-  .zone-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0}
+  .zone-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 0}
   .zcell{height:24px;border-radius:6px;border:1.5px solid rgba(0,0,0,.3);cursor:pointer;
     font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
     color:#241A10;padding:0}
@@ -419,6 +444,7 @@
     <div id="legendBody"></div>
     <div class="legend-total"><span>סה״כ מקומות</span><b id="legendTotal">0</b></div>
     <div class="help">
+      <b>שיבוץ כיתה:</b> לחיצה על כיתה בסרגל משבצת לה גוש רציף של ספסלים פנויים לפי מספר התלמידים (מלמעלה בצד שמאל). לחיצה נוספת — משבצת מחדש; Ctrl+Z מחזיר. לצביעה בעצמכם — "צביעה ידנית".<br>
       <b>טורים ושורות:</b> האפליקציה מזהה כל טור ורצף על המפה ושומרת עליו. לחיצה על ספסל מסמנת את הטור שלו במסגרת, ומעליו מופיעה ידית — גוררים אותה ו<b>כל הטור זז יחד</b> (גם Shift+גרירה על ספסל).<br>
       <b>מה נשמר:</b> שינוי מספר הכיסאות <b>מתמרכז בטור</b> ולא חורג ממנו; <b>שכפול</b> נכנס לתוך הטור ודוחף את ההמשך; <b>מחיקה</b> סוגרת את הרווח; ספסל שמוסיפים מהסרגל נכנס בסוף הטור המסומן.<br>
       <b>גרירה:</b> תופסים כל פריט וגוררים לאן שרוצים. הפריטים נצמדים זה לזה ומתיישרים אוטומטית.<br>
@@ -458,7 +484,7 @@
 </dialog>
 
 <script>
-const SITE_MAP = {"v":2,"rev":"site-2026-09-07b","title":"מפת בית המדרש","room":{"w":1475,"h":910},"items":[{"id":"hjwkoylg","type":"bench","rot":0,"free":false,"x":155,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"09ohed1h","type":"bench","rot":0,"free":false,"x":155,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mbybfsvb","type":"bench","rot":0,"free":false,"x":155,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"cz8bev9m","type":"bench","rot":0,"free":false,"x":155,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4snhmgcf","type":"bench","rot":0,"free":false,"x":155,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0jo1cisy","type":"bench","rot":0,"free":false,"x":155,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5epp85h6","type":"bench","rot":0,"free":false,"x":155,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4w5rdvsz","type":"bench","rot":0,"free":false,"x":155,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"who3kwc6","type":"bench","rot":0,"free":false,"x":155,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2utk11dk","type":"bench","rot":0,"free":false,"x":155,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dis4v3xx","type":"bench","rot":0,"free":false,"x":155,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vuov6nf0","type":"bench","rot":0,"free":false,"x":155,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4adzos2d","type":"bench","rot":0,"free":false,"x":155,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxaatdlk","type":"bench","rot":0,"free":false,"x":355,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4z2fual3","type":"bench","rot":0,"free":false,"x":355,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2jxu57fw","type":"bench","rot":0,"free":false,"x":355,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ccwj5yit","type":"bench","rot":0,"free":false,"x":355,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"h6139nb8","type":"bench","rot":0,"free":false,"x":355,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y598v0j0","type":"bench","rot":0,"free":false,"x":355,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"3pouij74","type":"bench","rot":0,"free":false,"x":355,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9idi7rl6","type":"bench","rot":0,"free":false,"x":355,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n2cqc7eu","type":"bench","rot":0,"free":false,"x":355,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"noi09h7w","type":"bench","rot":0,"free":false,"x":355,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"bw623y0t","type":"bench","rot":0,"free":false,"x":355,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"fjt60q3g","type":"bench","rot":0,"free":false,"x":355,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vrlwe8je","type":"bench","rot":0,"free":false,"x":355,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"1c5qwlxn","type":"bench","rot":0,"free":false,"x":330,"y":820,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"gd3x9gwl","type":"bench","rot":0,"free":false,"x":511,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"4tswkbtg","type":"bench","rot":0,"free":false,"x":550,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"yxsy0qeo","type":"bench","rot":0,"free":false,"x":550,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ehkqdgcr","type":"bench","rot":0,"free":false,"x":550,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"6dxbmvlx","type":"bench","rot":0,"free":false,"x":550,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"oqo2yndd","type":"bench","rot":0,"free":false,"x":550,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9vwj930q","type":"bench","rot":0,"free":false,"x":550,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q0sonipp","type":"bench","rot":0,"free":false,"x":550,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ui8giknr","type":"bench","rot":0,"free":false,"x":550,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ndnu3hrz","type":"bench","rot":0,"free":false,"x":550,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n3qp7rua","type":"bench","rot":0,"free":false,"x":550,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"k7lxvhlr","type":"bench","rot":0,"free":false,"x":765,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"jn7ng1n7","type":"bench","rot":0,"free":false,"x":765,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ey5ymesy","type":"bench","rot":0,"free":false,"x":765,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"gsxwcde6","type":"bench","rot":0,"free":false,"x":765,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"wgers2ye","type":"bench","rot":0,"free":false,"x":765,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"usihc08r","type":"bench","rot":0,"free":false,"x":765,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"d6rr3lmx","type":"bima","rot":0,"free":false,"x":745,"y":480},{"id":"g8olzi1l","type":"bench","rot":0,"free":false,"x":765,"y":540,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5568sg7k","type":"bench","rot":0,"free":false,"x":765,"y":590,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w4p7j7ln","type":"bench","rot":0,"free":false,"x":765,"y":640,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mtctsyl4","type":"bench","rot":0,"free":false,"x":765,"y":690,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"srcn7kfa","type":"bench","rot":0,"free":false,"x":765,"y":740,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y65m87zr","type":"bench","rot":90,"free":false,"x":910,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxuwdoo1","type":"bench","rot":90,"free":false,"x":960,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"xhzv0kr6","type":"bench","rot":90,"free":false,"x":1010,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qia9r0qu","type":"bench","rot":90,"free":false,"x":1060,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vzl9lulg","type":"bench","rot":90,"free":false,"x":1110,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dl6up5ja","type":"bench","rot":90,"free":false,"x":1160,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0s15dmg0","type":"bench","rot":90,"free":false,"x":860,"y":112,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ff51u9x3","type":"bench","rot":90,"free":false,"x":910,"y":305,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"eltgz4oj","type":"bench","rot":90,"free":false,"x":960,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q3ue5kbr","type":"bench","rot":90,"free":false,"x":1010,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"isp9qo5x","type":"bench","rot":0,"free":false,"x":945,"y":415,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"4sc7pxfi","type":"bench","rot":0,"free":false,"x":945,"y":465,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"nw4koiuj","type":"table","rot":90,"free":false,"x":930,"y":630,"chairs":20,"zone":""},{"id":"5nvcimpk","type":"bench","rot":0,"free":false,"x":1091,"y":416,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"crlcfaq9","type":"aron","rot":0,"free":false,"x":620,"y":62},{"id":"w21mhueb","type":"seat","rot":0,"free":false,"x":770,"y":62,"label":"הרב שלום","zone":""},{"id":"5s9z8o8d","type":"door","rot":90,"free":false,"x":1436,"y":480,"label":"כניסה"},{"id":"3thsj8ti","type":"door","rot":0,"free":false,"x":745,"y":861,"label":"כניסה"},{"id":"ewjdoq3o","type":"bench","rot":90,"free":false,"x":1060,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w1hgsckh","type":"bench","rot":90,"free":false,"x":1110,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"23fr8ro8","type":"bench","rot":90,"free":false,"x":1160,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"hcb9imp0","type":"bench","rot":0,"free":false,"x":550,"y":720,"chairs":4,"zone":"","split":false,"zoneB":""}],"zoneColors":{}};
+const SITE_MAP = {"v":2,"rev":"site-2026-11-28","title":"מפת בית המדרש","room":{"w":1255,"h":910},"items":[{"id":"hjwkoylg","type":"bench","rot":0,"free":false,"x":155,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"09ohed1h","type":"bench","rot":0,"free":false,"x":155,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mbybfsvb","type":"bench","rot":0,"free":false,"x":155,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"cz8bev9m","type":"bench","rot":0,"free":false,"x":155,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4snhmgcf","type":"bench","rot":0,"free":false,"x":155,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0jo1cisy","type":"bench","rot":0,"free":false,"x":155,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5epp85h6","type":"bench","rot":0,"free":false,"x":155,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4w5rdvsz","type":"bench","rot":0,"free":false,"x":155,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"who3kwc6","type":"bench","rot":0,"free":false,"x":155,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2utk11dk","type":"bench","rot":0,"free":false,"x":155,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dis4v3xx","type":"bench","rot":0,"free":false,"x":155,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vuov6nf0","type":"bench","rot":0,"free":false,"x":155,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4adzos2d","type":"bench","rot":0,"free":false,"x":155,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxaatdlk","type":"bench","rot":0,"free":false,"x":355,"y":170,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"4z2fual3","type":"bench","rot":0,"free":false,"x":355,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"2jxu57fw","type":"bench","rot":0,"free":false,"x":355,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ccwj5yit","type":"bench","rot":0,"free":false,"x":355,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"h6139nb8","type":"bench","rot":0,"free":false,"x":355,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y598v0j0","type":"bench","rot":0,"free":false,"x":355,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"3pouij74","type":"bench","rot":0,"free":false,"x":355,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9idi7rl6","type":"bench","rot":0,"free":false,"x":355,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n2cqc7eu","type":"bench","rot":0,"free":false,"x":355,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"noi09h7w","type":"bench","rot":0,"free":false,"x":355,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"bw623y0t","type":"bench","rot":0,"free":false,"x":355,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"fjt60q3g","type":"bench","rot":0,"free":false,"x":355,"y":720,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vrlwe8je","type":"bench","rot":0,"free":false,"x":355,"y":770,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"1c5qwlxn","type":"bench","rot":0,"free":false,"x":330,"y":820,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"gd3x9gwl","type":"bench","rot":0,"free":false,"x":511,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"4tswkbtg","type":"bench","rot":0,"free":false,"x":550,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"yxsy0qeo","type":"bench","rot":0,"free":false,"x":550,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ehkqdgcr","type":"bench","rot":0,"free":false,"x":550,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"6dxbmvlx","type":"bench","rot":0,"free":false,"x":550,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"oqo2yndd","type":"bench","rot":0,"free":false,"x":550,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"9vwj930q","type":"bench","rot":0,"free":false,"x":550,"y":470,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q0sonipp","type":"bench","rot":0,"free":false,"x":550,"y":520,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ui8giknr","type":"bench","rot":0,"free":false,"x":550,"y":570,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ndnu3hrz","type":"bench","rot":0,"free":false,"x":550,"y":620,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"n3qp7rua","type":"bench","rot":0,"free":false,"x":550,"y":670,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"k7lxvhlr","type":"bench","rot":0,"free":false,"x":765,"y":170,"chairs":3,"zone":"","split":false,"zoneB":""},{"id":"jn7ng1n7","type":"bench","rot":0,"free":false,"x":765,"y":220,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ey5ymesy","type":"bench","rot":0,"free":false,"x":765,"y":270,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"gsxwcde6","type":"bench","rot":0,"free":false,"x":765,"y":320,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"wgers2ye","type":"bench","rot":0,"free":false,"x":765,"y":370,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"usihc08r","type":"bench","rot":0,"free":false,"x":765,"y":420,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"d6rr3lmx","type":"bima","rot":0,"free":false,"x":745,"y":480},{"id":"g8olzi1l","type":"bench","rot":0,"free":false,"x":765,"y":540,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"5568sg7k","type":"bench","rot":0,"free":false,"x":765,"y":590,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w4p7j7ln","type":"bench","rot":0,"free":false,"x":765,"y":640,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"mtctsyl4","type":"bench","rot":0,"free":false,"x":765,"y":690,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"srcn7kfa","type":"bench","rot":0,"free":false,"x":765,"y":740,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"y65m87zr","type":"bench","rot":90,"free":false,"x":910,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qxuwdoo1","type":"bench","rot":90,"free":false,"x":960,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"xhzv0kr6","type":"bench","rot":90,"free":false,"x":1010,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"qia9r0qu","type":"bench","rot":90,"free":false,"x":1060,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"vzl9lulg","type":"bench","rot":90,"free":false,"x":1110,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"dl6up5ja","type":"bench","rot":90,"free":false,"x":1160,"y":115,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"0s15dmg0","type":"bench","rot":90,"free":false,"x":860,"y":112,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"ff51u9x3","type":"bench","rot":90,"free":false,"x":910,"y":305,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"eltgz4oj","type":"bench","rot":90,"free":false,"x":960,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"q3ue5kbr","type":"bench","rot":90,"free":false,"x":1010,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"isp9qo5x","type":"bench","rot":0,"free":false,"x":945,"y":415,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"4sc7pxfi","type":"bench","rot":0,"free":false,"x":945,"y":465,"chairs":4,"zone":"","split":false,"zoneB":""},{"id":"nw4koiuj","type":"table","rot":90,"free":false,"x":930,"y":630,"chairs":20,"zone":""},{"id":"5nvcimpk","type":"bench","rot":0,"free":false,"x":1091,"y":416,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"crlcfaq9","type":"aron","rot":0,"free":false,"x":620,"y":62},{"id":"w21mhueb","type":"seat","rot":0,"free":false,"x":770,"y":62,"label":"הרב שלום","zone":""},{"id":"5s9z8o8d","type":"door","rot":90,"free":false,"x":1216,"y":480,"label":"כניסה"},{"id":"3thsj8ti","type":"door","rot":0,"free":false,"x":745,"y":861,"label":"כניסה"},{"id":"ewjdoq3o","type":"bench","rot":90,"free":false,"x":1060,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"w1hgsckh","type":"bench","rot":90,"free":false,"x":1110,"y":305,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"23fr8ro8","type":"bench","rot":90,"free":false,"x":1160,"y":304,"chairs":6,"zone":"","split":false,"zoneB":""},{"id":"hcb9imp0","type":"bench","rot":0,"free":false,"x":550,"y":720,"chairs":4,"zone":"","split":false,"zoneB":""}],"zoneColors":{}};
 const SITE_REV = SITE_MAP.rev;
 </script>
 <script>
@@ -489,8 +515,10 @@ const snap = n => Math.round(n / GRID) * GRID;
 
 /* ---------- כיתות וצבעים ---------- */
 const GRADES = ["ז","ח"], NUMS = [1,2,3,4,5,6,7];
+/* ז׳1–ז׳7 · ח׳1–ח׳8 */
+const GRADE_NUMS = { "ז": NUMS, "ח": NUMS.concat([8]) };
 const ZONES = [];
-for (const g of GRADES) for (const n of NUMS) ZONES.push(g + n);
+for (const g of GRADES) for (const n of GRADE_NUMS[g]) ZONES.push(g + n);
 const zLabel = id => id[0] + "׳" + id.slice(1);
 const PRESETS = [
   { f:"hsl(210 55% 78%)", b:"hsl(210 55% 34%)" }, { f:"hsl(198 60% 74%)", b:"hsl(198 65% 30%)" },
@@ -503,7 +531,7 @@ const PRESETS = [
   { f:"hsl(262 38% 81%)", b:"hsl(262 40% 38%)" }, { f:"hsl(330 45% 82%)", b:"hsl(330 50% 38%)" },
 ];
 const DEFAULT_IDX = { "ז1":0,"ז2":2,"ז3":4,"ז4":8,"ז5":9,"ז6":6,"ז7":10,
-                      "ח1":1,"ח2":3,"ח3":5,"ח4":7,"ח5":11,"ח6":12,"ח7":13 };
+                      "ח1":1,"ח2":3,"ח3":5,"ח4":7,"ח5":11,"ח6":12,"ח7":13,"ח8":14 };
 const validZone = z => ZONES.includes(z) ? z : "";
 function zStyle(id){
   const c = state.zoneColors && state.zoneColors[id];
@@ -666,7 +694,23 @@ function normalize(d){
     }
   }
   if (!out.items.length) return blankState();
+  trimOldRight(out);
   return out;
+}
+/* מפת האתר הייתה ברוחב 1475 עם רצועת רצפה ריקה מימין. מפה בדיוק ברוחב הזה,
+   שהכניסה הימנית שלה במקום הישן, מקבלת את הקיר החדש: מיד אחרי הפריט הימני,
+   באותו מרווח כמו הקיר השמאלי. רק הקיר והכניסה שעליו זזים. */
+function trimOldRight(d){
+  if (d.room.w !== 1475) return;
+  const door = d.items.find(i => i.id === "5s9z8o8d" && i.type === "door" && i.x === 1436);
+  if (!door) return;
+  let L = 1e9, R = -1e9;
+  for (const it of d.items){ if (it === door) continue;
+    const b = boxSize(it); L = Math.min(L, it.x - b.w / 2); R = Math.max(R, it.x + b.w / 2); }
+  const w = snap(R + Math.max(20, L));
+  if (!(w < d.room.w)) return;
+  door.x = door.x - (d.room.w - w);
+  d.room.w = w;
 }
 
 let state = defaultState();
@@ -684,15 +728,41 @@ function totals(){
   for (const it of state.items){ seats += itemSeats(it); if (it.type === "bench") benches++; }
   return { seats, benches };
 }
-function zoneAgg(){
-  const agg = {};
-  const add = (z, seats, share) => { if (!z) return;
-    (agg[z] = agg[z] || { benches:0, seats:0 }); agg[z].benches += share; agg[z].seats += seats; };
+/* מקור האמת היחיד לשיוך כיתות: כל "חלק" הוא מה שכיתה מקבלת מפריט —
+   ספסל שלם, חצי ספסל מפוצל (עם התיבה של החצי), שולחן או מקום שמור.
+   המסגרות, התגיות, המקרא, המקרא המודפס והשיבוץ — כולם מכאן. */
+function halfBox(it, side){
+  const b = boxSize(it), L = it.x - b.w / 2, R = it.x + b.w / 2, T = it.y - b.h / 2, B = it.y + b.h / 2;
+  /* חצי A מצויר בצד ימין של הספסל (לפני הסיבוב) — ראו innerFor */
+  const pos = { 0: "r", 90: "b", 180: "l", 270: "t" }[it.rot || 0];
+  const opp = { r: "l", l: "r", t: "b", b: "t" };
+  const w = side === "a" ? pos : opp[pos];
+  if (w === "r") return { l: it.x, r: R, t: T, b: B };
+  if (w === "l") return { l: L, r: it.x, t: T, b: B };
+  if (w === "b") return { l: L, r: R, t: it.y, b: B };
+  return { l: L, r: R, t: T, b: it.y };
+}
+function zonePieces(){
+  const out = {};
+  const add = (z, it, seats, share, box) => { if (!z) return;
+    (out[z] = out[z] || []).push({ it, seats, share, l: box.l, r: box.r, t: box.t, b: box.b }); };
+  const full = it => { const b = boxSize(it);
+    return { l: it.x - b.w / 2, r: it.x + b.w / 2, t: it.y - b.h / 2, b: it.y + b.h / 2 }; };
   for (const it of state.items){
     if (it.type === "bench"){
-      if (it.split){ const h = halfSeats(it); add(it.zone, h.a, .5); add(it.zoneB, h.b, .5); }
-      else add(it.zone, it.chairs, 1);
-    } else if (it.type === "table" || it.type === "seat") add(it.zone, itemSeats(it), 0);
+      if (it.split){ const h = halfSeats(it);
+        add(it.zone, it, h.a, .5, halfBox(it, "a")); add(it.zoneB, it, h.b, .5, halfBox(it, "b")); }
+      else add(it.zone, it, it.chairs, 1, full(it));
+    } else if (it.type === "table" || it.type === "seat") add(it.zone, it, itemSeats(it), 0, full(it));
+  }
+  return out;
+}
+function zoneAgg(pieces){
+  pieces = pieces || zonePieces();
+  const agg = {};
+  for (const z in pieces){
+    agg[z] = { benches: 0, seats: 0 };
+    for (const p of pieces[z]){ agg[z].benches += p.share; agg[z].seats += p.seats; }
   }
   return agg;
 }
@@ -860,6 +930,7 @@ function mutate(fn){
 function undo(){
   if (!undoStack.length) return;
   state = undoStack.pop(); state.rev = rid();
+  autoMsg = null;
   renderAll(); saveSoon();
 }
 
@@ -964,19 +1035,10 @@ function renderItems(room){
 }
 
 /* מסגרות כיתה — מקבצות פריטים סמוכים של אותה כיתה */
-function renderClusters(room){
+function renderClusters(room, pieces){
   const PAD = 9, NEAR = 34;
-  const byZone = {};
-  for (const it of state.items){
-    if (it.split || !it.zone) continue;
-    if (it.type !== "bench" && it.type !== "table" && it.type !== "seat") continue;
-    (byZone[it.zone] = byZone[it.zone] || []).push(it);
-  }
-  for (const z in byZone){
-    const list = byZone[z].map(it => {
-      const b = boxSize(it);
-      return { it, l: it.x - b.w/2, r: it.x + b.w/2, t: it.y - b.h/2, b: it.y + b.h/2 };
-    });
+  for (const z in pieces){
+    const list = pieces[z];
     const seen = new Set(), groups = [];
     for (let i = 0; i < list.length; i++){
       if (seen.has(i)) continue;
@@ -996,7 +1058,7 @@ function renderClusters(room){
     for (const g of groups){
       const L = Math.min(...g.map(o => o.l)) - PAD, R = Math.max(...g.map(o => o.r)) + PAD;
       const T = Math.min(...g.map(o => o.t)) - PAD, B = Math.max(...g.map(o => o.b)) + PAD;
-      const seats = g.reduce((a, o) => a + itemSeats(o.it), 0);
+      const seats = g.reduce((a, o) => a + o.seats, 0);
       const box = el("div", "zcluster");
       box.style.left = L + "px"; box.style.top = T + "px";
       box.style.width = (R - L) + "px"; box.style.height = (B - T) + "px";
@@ -1061,14 +1123,15 @@ function renderMap(){
   room.id = "room";
   room.style.width = state.room.w + "px";
   room.style.height = state.room.h + "px";
-  renderClusters(room);
+  const pieces = zonePieces();
+  renderClusters(room, pieces);
   renderRunFrame(room);
   renderItems(room);
   renderRunGrip(room);
   for (const c of ["e","s","se"]) room.appendChild(el("div", "rz " + c));
   map.appendChild(room);
 
-  const agg = zoneAgg();
+  const agg = zoneAgg(pieces);
   const used = ZONES.filter(z => agg[z]);
   const ml = el("div", "map-legend");
   for (const z of used){
@@ -1081,25 +1144,180 @@ function renderMap(){
   map.appendChild(ml);
 }
 
+/* ---------- מספר התלמידים לכל כיתה (מהגיליון, דרך השרת — מספרים בלבד) ---------- */
+const CNT = { st: "load", c: {}, at: "", miss: [], why: "" };
+let manualPaint = false;      /* "צביעה ידנית" — הכפתור הקטן שבסרגל */
+let autoMsg = null;           /* תוצאת השיבוץ האחרון — מוצגת במקרא */
+const autoOn = () => CNT.st === "ok" && !manualPaint;
+const studentsOf = z => CNT.st === "ok" ? (CNT.c[z] || 0) : null;
+
+/* כל הספסלים של המפה בסדר סריקה קבוע: טור אחר טור, מלמעלה בצד שמאל.
+   פריט שאינו ספסל (בימה, שולחן) באמצע טור — מפריד בין שני גושים. */
+function scanSeqs(items){
+  const byId = allRuns(items), seen = new Set(), runs = [];
+  for (const id in byId){ const r = byId[id]; if (!seen.has(r)){ seen.add(r); runs.push(r); } }
+  const inRun = new Set();
+  const seqs = runs.map(r => {
+    const A = r.dir === "v" ? "y" : "x";
+    const list = r.items.slice().sort((p, q) => p[A] - q[A]);
+    list.forEach(i => inRun.add(i.id));
+    let L = 1e9, T = 1e9;
+    for (const i of list){ const b = boxSize(i); L = Math.min(L, i.x - b.w / 2); T = Math.min(T, i.y - b.h / 2); }
+    return { L, T, list };
+  });
+  for (const it of items) if (it.type === "bench" && !inRun.has(it.id)){
+    const b = boxSize(it); seqs.push({ L: it.x - b.w / 2, T: it.y - b.h / 2, list: [it] });
+  }
+  seqs.sort((a, b) => (a.L - b.L) || (a.T - b.T));
+  return seqs.map(q => q.list);
+}
+/* ספסל פנוי לגמרי: בלי שיוך, ואם הוא מפוצל — שני הצדדים פנויים */
+const benchFree = b => b.type === "bench" && !b.zone && !b.zoneB;
+
+/* שיבוץ אוטומטי: משחרר את הספסלים של הכיתה ומשבץ אותה מחדש בגוש רציף.
+   כיתות אחרות לא זזות. פעולה אחת — Ctrl+Z מחזיר לפני השיבוץ. */
+function autoAssign(z){
+  const N = studentsOf(z);
+  if (N === null) return;
+  closePop();
+  let res = null;
+  mutate(s => {
+    for (const it of s.items){
+      if (it.type !== "bench") continue;
+      if (it.zone === z) it.zone = "";
+      if (it.zoneB === z) it.zoneB = "";
+      if (it.split && !it.zone && !it.zoneB){ it.split = false; it.zoneB = ""; }
+    }
+    /* שולחן או מקום שמור ששויכו לכיתה ידנית — נשארים ונספרים */
+    let fixed = 0;
+    for (const it of s.items) if ((it.type === "table" || it.type === "seat") && it.zone === z) fixed += itemSeats(it);
+    const need = N - fixed;
+    res = { z, N, need, got: 0, benches: 0, blocks: 0 };
+    if (need <= 0) return;
+    const segs = [];
+    for (const seq of scanSeqs(s.items)){
+      let cur = [];
+      for (const it of seq){
+        if (benchFree(it)) cur.push(it);
+        else { if (cur.length) segs.push(cur); cur = []; }
+      }
+      if (cur.length) segs.push(cur);
+    }
+    let pick = null;
+    for (const seg of segs){
+      for (let i = 0; i < seg.length && !pick; i++){
+        let sum = 0;
+        for (let j = i; j < seg.length; j++){
+          sum += seg[j].chairs;
+          if (sum >= need){ pick = seg.slice(i, j + 1); break; }
+        }
+      }
+      if (pick) break;
+    }
+    let blocks = 1;
+    if (!pick){
+      /* אין גוש רציף שמספיק — משבצים מה שאפשר, בגושים לפי סדר הסריקה */
+      pick = []; blocks = 0;
+      let sum = 0;
+      for (const seg of segs){
+        if (sum >= need) break;
+        blocks++;
+        for (const b of seg){ if (sum >= need) break; pick.push(b); sum += b.chairs; }
+      }
+    }
+    for (const b of pick){ b.zone = z; b.zoneB = ""; b.split = false; res.got += b.chairs; }
+    res.benches = pick.length; res.blocks = blocks; res.fixed = fixed;
+  });
+  autoMsg = res;
+  renderLegend(totals());
+}
+
+function legendNum(n, lbl){
+  const s = el("span", "ln");
+  s.append(el("b", "", String(n)), document.createTextNode(" " + lbl));
+  return s;
+}
+function diffEl(d){
+  const s = el("span", "zdiff " + (d < 0 ? "neg" : d > 0 ? "pos" : "eq"),
+    d < 0 ? "−" + (-d) : d > 0 ? "+" + d : "✓");
+  s.title = d < 0 ? `חסרים ${-d} מקומות` : d > 0 ? `${d} מקומות עודפים` : "בדיוק";
+  return s;
+}
 function renderLegend(t){
   const body = $("#legendBody");
   body.innerHTML = "";
   const agg = zoneAgg();
-  const used = ZONES.filter(z => agg[z]);
+
+  /* שורת המקור — מצב רשימת התלמידים + רענון */
+  const src = el("div", "legend-src" + (CNT.st === "err" ? " err" : ""));
+  src.appendChild(el("span", "", CNT.st === "load" ? "טוען את מספר התלמידים…"
+    : CNT.st === "ok" ? `מספר התלמידים מהגיליון${CNT.at ? " · " + CNT.at.slice(11) : ""}` +
+        (CNT.miss.length ? ` · לא נמצא טאב: ${CNT.miss.map(g => "שכבה " + g).join(", ")}` : "")
+    : "רשימת התלמידים לא זמינה כרגע — השיבוץ האוטומטי לא פועל. אפשר לצבוע ידנית."));
+  const rf = el("button", "rf", "⟳ רענון");
+  rf.title = "קריאה מחדש של מספר התלמידים מהגיליון";
+  rf.disabled = CNT.st === "load";
+  rf.addEventListener("click", e => { e.stopPropagation(); loadCounts(true); });
+  src.appendChild(rf);
+  body.appendChild(src);
+
+  if (autoMsg){
+    const m = autoMsg, zl = zLabel(m.z);
+    let txt, bad = false;
+    if (m.need <= 0) txt = `כיתה ${zl}: המקומות הקיימים מספיקים — לא שובצו ספסלים`;
+    else if (m.got < m.need){ bad = true;
+      txt = `כיתה ${zl}: אין מספיק ספסלים פנויים — שובצו ${m.got} מקומות, חסרים ${m.need - m.got}`; }
+    else if (m.blocks > 1){ bad = true;
+      txt = `כיתה ${zl}: לא נמצא גוש רציף — שובצה ב־${m.blocks} קבוצות (${m.benches} ספסלים, ${m.got} מקומות)`; }
+    else txt = `כיתה ${zl}: שובצו ${m.benches} ספסלים · ${m.got + (m.fixed || 0)} מקומות ל־${m.N} תלמידים`;
+    const n = el("div", "legend-note" + (bad ? " bad" : ""), txt);
+    const x = el("button", "nx", "✕"); x.title = "סגירה";
+    x.addEventListener("click", e => { e.stopPropagation(); autoMsg = null; renderLegend(totals()); });
+    n.appendChild(x);
+    body.appendChild(n);
+  }
+
+  const withCnt = CNT.st === "ok";
+  const used = ZONES.filter(z => agg[z] || (withCnt && CNT.c[z]));
   if (!used.length){
-    body.appendChild(el("div", "legend-empty",
-      "עוד לא שויכו כיתות. בחרו כיתה בסרגל למעלה ולחצו על ספסלים."));
-  } else for (const z of used){
-    const row = el("div", "legend-row");
-    const dot = el("button", "dot");
-    const zs = zStyle(z);
-    dot.style.background = zs.fill; dot.style.borderColor = zs.border;
-    dot.title = "החלפת צבע";
-    dot.addEventListener("click", e => { e.stopPropagation(); openColorPop(z, dot); });
-    row.appendChild(dot);
-    row.appendChild(el("span", "zname", "כיתה " + zLabel(z)));
-    row.appendChild(el("span", "zcount", `${agg[z].seats} מק׳ · ${fmtHalf(agg[z].benches)} ספ׳`));
-    body.appendChild(row);
+    body.appendChild(el("div", "legend-empty", withCnt
+      ? "עוד לא שובצו כיתות. לחצו על כיתה בסרגל למעלה — היא תשובץ אוטומטית."
+      : "עוד לא שויכו כיתות. בחרו כיתה בסרגל למעלה ולחצו על ספסלים."));
+  }
+  for (const g of GRADES){
+    const zs = used.filter(z => z[0] === g);
+    if (!zs.length) continue;
+    let gS = 0, gN = 0;
+    for (const z of zs){
+      const a = agg[z] || { seats: 0, benches: 0 };
+      const row = el("div", "legend-row");
+      const dot = el("button", "dot");
+      const st = zStyle(z);
+      dot.style.background = st.fill; dot.style.borderColor = st.border;
+      dot.title = "החלפת צבע";
+      dot.addEventListener("click", e => { e.stopPropagation(); openColorPop(z, dot); });
+      row.appendChild(dot);
+      row.appendChild(el("span", "zname", "כיתה " + zLabel(z)));
+      const cnt = el("span", "zcount");
+      cnt.title = `${fmtHalf(a.benches)} ספסלים`;
+      if (withCnt){
+        const N = CNT.c[z] || 0;
+        cnt.append(legendNum(N, "תל׳"), document.createTextNode(" · "), legendNum(a.seats, "מק׳"), diffEl(a.seats - N));
+        gN += N;
+      } else cnt.textContent = `${a.seats} מק׳ · ${fmtHalf(a.benches)} ספ׳`;
+      gS += a.seats;
+      row.appendChild(cnt);
+      body.appendChild(row);
+      if (withCnt && a.seats < (CNT.c[z] || 0))
+        body.appendChild(el("div", "legend-warn", `⚠ חסרים ${(CNT.c[z] || 0) - a.seats} מקומות לכיתה ${zLabel(z)}`));
+    }
+    const sum = el("div", "legend-sum");
+    sum.appendChild(el("span", "zname", "שכבה " + g + "׳"));
+    const c2 = el("span", "zcount");
+    if (withCnt) c2.append(legendNum(gN, "תל׳"), document.createTextNode(" · "), legendNum(gS, "מק׳"), diffEl(gS - gN));
+    else c2.textContent = `${gS} מק׳`;
+    sum.appendChild(c2);
+    body.appendChild(sum);
   }
   $("#legendTotal").textContent = t.seats;
 }
@@ -1107,24 +1325,58 @@ function renderLegend(t){
 function renderChips(){
   const wrap = $("#zoneChips");
   wrap.innerHTML = "";
+  const auto = autoOn();
   for (const z of ZONES){
-    const c = el("button", "chip" + (paintZone === z ? " active" : ""));
+    const c = el("button", "chip" + (!auto && paintZone === z ? " active" : ""));
     const dot = el("span", "dot");
     const zs = zStyle(z);
     dot.style.background = zs.fill; dot.style.borderColor = zs.border;
     c.append(dot, document.createTextNode(zLabel(z)));
-    c.addEventListener("click", () => setPaint(paintZone === z ? null : z));
+    if (auto){
+      c.title = `שיבוץ אוטומטי לכיתה ${zLabel(z)} · ${CNT.c[z] || 0} תלמידים`;
+      c.addEventListener("click", () => autoAssign(z));
+    } else c.addEventListener("click", () => setPaint(paintZone === z ? null : z));
     wrap.appendChild(c);
   }
-  const er = el("button", "chip eraser" + (paintZone === "" ? " active" : ""), "✕ מחיקת צבע");
-  er.addEventListener("click", () => setPaint(paintZone === "" ? null : ""));
-  wrap.appendChild(er);
+  if (!auto){
+    const er = el("button", "chip eraser" + (paintZone === "" ? " active" : ""), "✕ מחיקת צבע");
+    er.addEventListener("click", () => setPaint(paintZone === "" ? null : ""));
+    wrap.appendChild(er);
+  }
+  if (CNT.st === "ok"){
+    const mb = el("button", "chip manual" + (manualPaint ? " active" : ""), manualPaint ? "✓ צביעה ידנית" : "צביעה ידנית");
+    mb.title = manualPaint ? "חזרה לשיבוץ אוטומטי" : "צביעת ספסלים בלחיצה, בלי שיבוץ אוטומטי";
+    mb.addEventListener("click", () => { manualPaint = !manualPaint; setPaint(null); });
+    wrap.appendChild(mb);
+  }
 }
 function setPaint(z){
   paintZone = z;
   document.body.classList.toggle("painting", paintZone !== null);
   closePop();
   renderChips();
+}
+
+/* נקרא בכל פתיחה ובכפתור הרענון. נכשל — המפה עובדת כרגיל, בלי שיבוץ אוטומטי. */
+async function loadCounts(force){
+  const prev = CNT.st;
+  CNT.st = "load"; renderLegend(totals()); renderChips();
+  const params = { lapid: "cnt" };
+  if (force) params.f = "1";
+  let d = null;
+  for (const b of (srv.via ? [SRV_VIA, SRV] : [SRV, SRV_VIA])){
+    try{ d = await jsonp(b, params, 25000); if (d && d.status === "ok" && d.c) break; d = null; }catch(e){ d = null; }
+  }
+  if (d){
+    const c = {};
+    for (const z of ZONES){ const n = Number(d.c[z]); if (Number.isFinite(n) && n > 0) c[z] = Math.round(n); }
+    CNT.c = c; CNT.at = String(d.at || ""); CNT.miss = d.miss || []; CNT.st = "ok";
+  } else {
+    /* קריאה שנכשלה אינה רשימה ריקה — מספרים שכבר נטענו נשארים */
+    CNT.st = prev === "ok" && Object.keys(CNT.c).length ? "ok" : "err";
+  }
+  if (!autoOn() && CNT.st !== "ok") manualPaint = false;
+  renderLegend(totals()); renderChips();
 }
 
 function renderAll(){
@@ -1309,7 +1561,7 @@ function rotate(id){
 
 document.addEventListener("keydown", e => {
   if (e.target.isContentEditable || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
-  if (e.key === "Escape"){ closePop(); setPaint(null); selId = null; renderAll(); return; }
+  if (e.key === "Escape"){ closePop(); manualPaint = false; setPaint(null); selId = null; renderAll(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); undo(); return; }
   if (!selId) return;
   if (e.key.toLowerCase() === "r"){ e.preventDefault(); rotate(selId); return; }
@@ -1358,6 +1610,9 @@ function zoneGrid(current, onPick){
     c.style.background = zs.fill; c.style.borderColor = zs.border;
     c.addEventListener("click", () => onPick(current === z ? "" : z));
     g.appendChild(c);
+    /* כל שכבה בשורה משלה */
+    const nx = ZONES[ZONES.indexOf(z) + 1];
+    if (nx && nx[0] !== z[0]) for (let k = GRADE_NUMS[z[0]].length; k < 8; k++) g.appendChild(el("span"));
   }
   const clr = el("button", "zclear", "ללא כיתה");
   clr.addEventListener("click", () => onPick(""));
@@ -1810,6 +2065,7 @@ function applyRemote(d, why){
   state = normalize(m); state.rev = d.rev;
   srv.rev = d.rev;
   undoStack = [];
+  autoMsg = null;
   writeStore(true);
   renderAll();
   if (why) idleBadge("saved", why);
@@ -1996,6 +2252,7 @@ $("#doImport").addEventListener("click", () => {
   fitToScreen();
   syncUrlSoon();
   connect(source);
+  loadCounts(false);
 })();
 
 /* החיבור לשרת בפתיחה. השרת קובע — חוץ משני מקרים:
