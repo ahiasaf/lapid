@@ -155,7 +155,12 @@
   .mtab{display:inline-flex;align-items:center;padding:5px 11px;border-radius:9px;font-size:12.5px;font-weight:700;
     color:var(--ink-soft);text-decoration:none;white-space:nowrap}
   .mtab.on{background:var(--accent);color:var(--accent-ink)}
-  #lockBtn.on{background:var(--accent);color:var(--accent-ink)}
+  .zdiff,#room > .ztag .zd{direction:ltr;unicode-bidi:isolate}
+  #lockBtn.on,#diffBtn.on{background:var(--accent);color:var(--accent-ink)}
+  #room > .ztag .zd{display:inline-block;margin-inline-start:7px;padding:0 7px;border-radius:99px;font-size:17px;
+    line-height:22px;background:#fff;color:#2B2117;border:2px solid currentColor}
+  #room > .ztag .zd.neg{background:#A6402E;color:#fff;border-color:#A6402E}
+  #room > .ztag .zd.eq{color:#3E7A4E}
   body.locked .rz,body.locked .colgrip{display:none}
   body.locked .it{cursor:pointer}
   .it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -208,6 +213,17 @@
 
   .table-inner{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px 6px}
   .lt-chairs{display:flex;gap:4px;justify-content:center}
+  .table-inner.jt{gap:2px;align-items:center;justify-content:center;width:100%;height:100%}
+  .jt-mid{display:flex;align-items:center;gap:4px}
+  .jt-col{display:flex;flex-direction:column;gap:4px}
+  .jt-surf{position:relative;flex:none}
+  .jt-surf::after{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:2px solid var(--wood-dark);opacity:.7}
+  .jt-surf span{position:relative;z-index:1;background:var(--wood);padding:0 5px;border-radius:4px}
+  .tform{gap:4px}
+  .tform .tf{flex:1;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);border-radius:8px;
+    padding:6px 4px;font-size:12px;font-weight:700;cursor:pointer}
+  .tform .tf.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .pop .tsum{margin:2px 0 4px}
   .lt-surface{height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;
     background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(95,61,32,.28) 26px 27px),
       linear-gradient(180deg,var(--wood-light),var(--wood) 55%,var(--wood-dark));
@@ -402,6 +418,9 @@
     <label class="zoom-wrap" title="זום"><span class="i">🔍</span>
       <input type="range" id="zoom" min="25" max="140" value="100" aria-label="זום"></label>
     <span class="sep"></span>
+    <button class="btn" id="diffBtn" title="הצגה/הסתרה על המפה: כמה מקומות חסרים או עודפים לכל כיתה">
+      <span class="i">±</span><span class="t">התאמה</span></button>
+    <span class="sep"></span>
     <button class="btn" id="turnBtn" title="סיבוב כל המפה ברבע סיבוב (90°) עם כיוון השעון">
       <span class="i">⟳</span><span class="t">סיבוב</span></button>
     <span class="sep"></span>
@@ -569,11 +588,24 @@ function zStyle(id){
 
 /* ---------- גאומטריה ---------- */
 const CHAIR_W = 22, CHAIR_GAP = 4;
+/* שולחן — שני מצבים: "ארוך" (כמו תמיד — כיסאות משני הצדדים הארוכים) ו"מחובר"
+   (שני שולחנות ארוכים צמודים למלבן אחד, כיסאות מארבעת הצדדים, מספר לכל צד). */
+const rowLen = n => n ? n * CHAIR_W + (n - 1) * CHAIR_GAP : 0;
+const tSides = it => Array.isArray(it.sides) && it.sides.length === 4 ? it.sides
+  : [Math.ceil(it.chairs / 2), Math.floor(it.chairs / 2), 0, 0];
+function tableGeo(it){
+  const sd = tSides(it), L = Math.max(sd[0], sd[1], 1), E = Math.max(sd[2], sd[3]);
+  const surfW = Math.max(rowLen(L), 70), surfH = Math.max(56, rowLen(E) + 8);
+  return { sd, surfW, surfH,
+    w: 12 + surfW + (sd[2] ? 28 : 0) + (sd[3] ? 28 : 0),
+    h: 8 + (sd[0] ? 26 : 0) + surfH + (sd[1] ? 26 : 0) };
+}
 function baseSize(it){
   switch (it.type){
     case "bench": { const n = Math.max(1, it.chairs);
       return { w: 14 + n * CHAIR_W + (n - 1) * CHAIR_GAP, h: 44 }; }
-    case "table": { const half = Math.ceil(Math.max(1, it.chairs) / 2);
+    case "table": { if (it.form === "joined"){ const g = tableGeo(it); return { w: g.w, h: g.h }; }
+      const half = Math.ceil(Math.max(1, it.chairs) / 2);
       return { w: 12 + half * CHAIR_W + (half - 1) * CHAIR_GAP, h: 84 }; }
     case "bima": return { w: 124, h: 62 };
     case "aron": return { w: 190, h: 66 };
@@ -586,7 +618,8 @@ function boxSize(it){
   const s = baseSize(it);
   return (it.rot === 90 || it.rot === 270) ? { w: s.h, h: s.w } : s;
 }
-const itemSeats = it => (it.type === "bench" || it.type === "table") ? it.chairs
+const itemSeats = it => it.type === "table" && it.form === "joined" ? tSides(it).reduce((a, n) => a + n, 0)
+                      : (it.type === "bench" || it.type === "table") ? it.chairs
                       : it.type === "seat" ? 1 : 0;
 const halfSeats = b => ({ a: Math.ceil(b.chairs / 2), b: Math.floor(b.chairs / 2) });
 
@@ -718,8 +751,13 @@ function normalize(d){
       out.items.push(Object.assign(b, { chairs: clampInt(it.chairs, 1, 14, 6),
         zone: validZone(it.zone), split, zoneB: split ? validZone(it.zoneB) : "" }));
     } else if (it.type === "table"){
-      out.items.push(Object.assign(b, { chairs: clampInt(it.chairs, 1, 40, 20),
-        zone: validZone(it.zone) }));
+      const t = Object.assign(b, { chairs: clampInt(it.chairs, 1, 40, 20), zone: validZone(it.zone),
+        form: it.form === "joined" ? "joined" : "long" });
+      if (Array.isArray(it.sides) && it.sides.length === 4){
+        t.sides = it.sides.map(n => clampInt(n, 0, 30, 0));
+        if (!t.sides.some(n => n > 0)) t.sides[0] = 1;
+      }
+      out.items.push(t);
     } else if (it.type === "seat"){
       out.items.push(Object.assign(b, { label: String(it.label || "מקום שמור").slice(0,40),
         zone: validZone(it.zone) }));
@@ -1004,6 +1042,24 @@ function innerFor(it){
     }
     return d;
   }
+  if (it.type === "table" && it.form === "joined"){
+    const g = tableGeo(it), sd = g.sd;
+    const d = el("div", "table-inner jt");
+    const row = n => { const r = el("div", "lt-chairs"); for (let i = 0; i < n; i++) r.appendChild(chairEl()); return r; };
+    const col = n => { const c = el("div", "jt-col"); for (let i = 0; i < n; i++) c.appendChild(chairEl()); return c; };
+    const mid = el("div", "jt-mid");
+    const surf = el("div", "lt-surface jt-surf");
+    surf.style.width = g.surfW + "px"; surf.style.height = g.surfH + "px";
+    surf.appendChild(el("span", "", "שולחן"));
+    if (sd[3]) mid.appendChild(col(sd[3]));
+    mid.appendChild(surf);
+    if (sd[2]) mid.appendChild(col(sd[2]));
+    if (sd[0]) d.appendChild(row(sd[0]));
+    d.appendChild(mid);
+    if (sd[1]) d.appendChild(row(sd[1]));
+    if (it.zone){ d.style.background = zStyle(it.zone).fill; d.style.borderRadius = "8px"; }
+    return d;
+  }
   if (it.type === "table"){
     const d = el("div", "table-inner");
     const half = Math.ceil(it.chairs / 2);
@@ -1104,6 +1160,12 @@ function renderClusters(room, pieces){
       /* שם הכיתה במרכז האזור, מעל הספסלים, בצבע מלא — קריא גם בזום קטן בטלפון */
       const tag = el("span", "ztag", `${zLabel(z)} · ${seats}`);
       tag.style.background = zs.fill; tag.style.borderColor = zs.border;
+      /* כפתור "התאמה": ליד שם הכיתה — חסר / עודף / ✓ של הכיתה כולה (כמו במקרא) */
+      if (showDiff && CNT.st === "ok"){
+        const tot = list.reduce((a, o) => a + o.seats, 0), d = tot - (CNT.c[z] || 0);
+        tag.appendChild(el("span", "zd " + (d < 0 ? "neg" : d > 0 ? "pos" : "eq"),
+          d < 0 ? "−" + (-d) : d > 0 ? "+" + d : "✓"));
+      }
       tag.style.left = ((L + R) / 2) + "px"; tag.style.top = ((T + B) / 2) + "px";
       room.appendChild(tag);
     }
@@ -1416,7 +1478,7 @@ async function loadCounts(force){
     CNT.st = prev === "ok" && Object.keys(CNT.c).length ? "ok" : "err";
   }
   if (!autoOn() && CNT.st !== "ok") manualPaint = false;
-  renderLegend(totals()); renderChips();
+  renderAll();
 }
 
 function renderAll(){
@@ -1464,6 +1526,17 @@ $("#lockBtn").addEventListener("click", () => {
   idleBadge("", locked ? "המפה נעולה — אפשר לגלול בחופשיות" : "הנעילה שוחררה");
 });
 paintLock();
+
+/* "התאמה" — החוסר/העודף של כל כיתה על המפה עצמה. נזכר במכשיר. */
+let showDiff = (() => { try{ return localStorage.getItem("beit-midrash-diff") === "1"; }catch(e){ return false; } })();
+function paintDiff(){ $("#diffBtn").classList.toggle("on", showDiff); }
+$("#diffBtn").addEventListener("click", () => {
+  showDiff = !showDiff;
+  try{ localStorage.setItem("beit-midrash-diff", showDiff ? "1" : "0"); }catch(e){}
+  paintDiff(); renderAll();
+  if (showDiff && CNT.st !== "ok") idleBadge("", "מספר התלמידים עוד לא נטען — לחצו ⟳ רענון במקרא");
+});
+paintDiff();
 
 /* סיבוב כל המפה ב-90° עם כיוון השעון: החדר, כל הפריטים והכיוון של כל אחד.
    לחיצה שנייה — 180°, ארבע לחיצות — חזרה למקור. ↩ ביטול מחזיר. */
@@ -1786,7 +1859,38 @@ function openPop(id){
     pop.appendChild(line);
   }
 
-  if (it.type === "bench" || it.type === "table"){
+  if (it.type === "table"){
+    /* מעבר בלחיצה בין שולחן ארוך לשני שולחנות מחוברים — כל מצב שומר את המספרים שלו */
+    const fr = el("div", "row tform");
+    const mk = (f, txt) => { const b = el("button", "tf" + ((it.form || "long") === f ? " on" : ""), txt);
+      b.addEventListener("click", () => mutate(s => { const t = s.items.find(i => i.id === id);
+        if (!t || (t.form || "long") === f) return;
+        t.form = f; if (f === "joined" && !t.sides) t.sides = tSides(t);
+        const run = findRun(s.items, id);
+        if (run){ centerInRun(run, t); reflowRun(run, run.items.indexOf(t) + 1); for (const m of run.items) growRoom(s, m); }
+        growRoom(s, t); }));
+      return b; };
+    fr.append(mk("long", "שולחן ארוך"), mk("joined", "שני שולחנות מחוברים"));
+    pop.appendChild(fr);
+  }
+  if (it.type === "table" && it.form === "joined"){
+    const sd = tSides(it), names = ["צד ארוך א׳", "צד ארוך ב׳", "קצה א׳", "קצה ב׳"];
+    const tot = sd.reduce((a, n) => a + n, 0);
+    for (let k = 0; k < 4; k++){
+      const row = el("div", "row");
+      row.appendChild(el("span", "rl", names[k]));
+      row.appendChild(stepper(sd[k], (tot - sd[k]) > 0 ? 0 : 1, 30, nv => mutate(s => {
+        const t = s.items.find(i => i.id === id);
+        if (!t) return;
+        t.sides = tSides(t).slice(); t.sides[k] = nv;
+        const run = findRun(s.items, id);
+        if (run){ centerInRun(run, t); reflowRun(run, run.items.indexOf(t) + 1); for (const m of run.items) growRoom(s, m); }
+        growRoom(s, t);
+      })));
+      pop.appendChild(row);
+    }
+    pop.appendChild(el("div", "rl tsum", `סה״כ ${tot} כיסאות`));
+  } else if (it.type === "bench" || it.type === "table"){
     const row = el("div", "row");
     row.appendChild(el("span", "rl", "כיסאות"));
     row.appendChild(stepper(it.chairs, 1, it.type === "table" ? 40 : 14,
