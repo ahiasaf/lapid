@@ -402,6 +402,9 @@
     <label class="zoom-wrap" title="זום"><span class="i">🔍</span>
       <input type="range" id="zoom" min="25" max="140" value="100" aria-label="זום"></label>
     <span class="sep"></span>
+    <button class="btn" id="turnBtn" title="סיבוב כל המפה ברבע סיבוב (90°) עם כיוון השעון">
+      <span class="i">⟳</span><span class="t">סיבוב</span></button>
+    <span class="sep"></span>
     <button class="btn" id="lockBtn" title="נעילה: שום דבר לא זז בגרירה">
       <span class="i">🔓</span><span class="t">נעילה</span></button>
   </div>
@@ -1461,6 +1464,24 @@ $("#lockBtn").addEventListener("click", () => {
   idleBadge("", locked ? "המפה נעולה — אפשר לגלול בחופשיות" : "הנעילה שוחררה");
 });
 paintLock();
+
+/* סיבוב כל המפה ב-90° עם כיוון השעון: החדר, כל הפריטים והכיוון של כל אחד.
+   לחיצה שנייה — 180°, ארבע לחיצות — חזרה למקור. ↩ ביטול מחזיר. */
+function turnMap(){
+  closePop();
+  mutate(s => {
+    const W = s.room.w, H = s.room.h;
+    for (const it of s.items){
+      const x = it.x, y = it.y;
+      it.x = H - y; it.y = x;
+      it.rot = ROT(((it.rot || 0) + 90) % 360);
+    }
+    s.room.w = H; s.room.h = W;
+  });
+  fitToScreen();
+  idleBadge("", "המפה סובבה ב-90°");
+}
+$("#turnBtn").addEventListener("click", turnMap);
 (function(){
   const a = $(TAB ? "#tabS" : "#tab0");
   if (a){ a.classList.add("on"); a.setAttribute("aria-selected", "true"); }
