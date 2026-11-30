@@ -157,6 +157,8 @@
   .mtab.on{background:var(--accent);color:var(--accent-ink)}
   .zdiff,#room > .ztag .zd{direction:ltr;unicode-bidi:isolate}
   #lockBtn.on,#diffBtn.on{background:var(--accent);color:var(--accent-ink)}
+  #room > .ztag.sm{font-size:12px;line-height:16px;padding:0 6px;border-width:1.5px}
+  #room > .ztag.sm .zd{font-size:11px;line-height:14px;padding:0 4px;margin-inline-start:4px;border-width:1.5px}
   #room > .ztag .zd{display:inline-block;margin-inline-start:7px;padding:0 7px;border-radius:99px;font-size:17px;
     line-height:22px;background:#fff;color:#2B2117;border:2px solid currentColor}
   #room > .ztag .zd.neg{background:#A6402E;color:#fff;border-color:#A6402E}
@@ -208,7 +210,7 @@
     background:linear-gradient(180deg,var(--wood-light),var(--wood) 60%,var(--wood-dark));
     border:1px solid var(--wood-dark);box-shadow:0 1.5px 2px rgba(43,33,23,.25)}
   .bench-inner.split{position:relative}
-  .bench-inner.split::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;
+  .bench-inner.split::after{content:"";position:absolute;left:var(--sp,50%);top:4px;bottom:4px;
     border-left:1.5px dashed rgba(0,0,0,.35)}
 
   .table-inner{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px 6px}
@@ -621,7 +623,15 @@ function boxSize(it){
 const itemSeats = it => it.type === "table" && it.form === "joined" ? tSides(it).reduce((a, n) => a + n, 0)
                       : (it.type === "bench" || it.type === "table") ? it.chairs
                       : it.type === "seat" ? 1 : 0;
-const halfSeats = b => ({ a: Math.ceil(b.chairs / 2), b: Math.floor(b.chairs / 2) });
+/* ספסל מפוצל: כמה כיסאות לחצי הימני (A) — נבחר בחלון העריכה, וברירת המחדל חצי */
+const halfSeats = b => {
+  const n = b.chairs;
+  let a = Number.isInteger(b.splitA) ? b.splitA : Math.ceil(n / 2);
+  a = n < 2 ? n : Math.min(n - 1, Math.max(1, a));
+  return { a, b: n - a };
+};
+/* המרחק (בפיקסלים, לפני סיבוב) מהקצה הימני של הספסל לנקודת הפיצול */
+const splitCut = b => 5 + (CHAIR_W + CHAIR_GAP) * halfSeats(b).a;
 
 /* ---------- מודל ---------- */
 const mkItem = (type, x, y, extra) =>
@@ -748,8 +758,10 @@ function normalize(d){
                 x: clampInt(it.x, -4000, 9000, 100), y: clampInt(it.y, -4000, 9000, 100) };
     if (it.type === "bench"){
       const split = !!it.split;
-      out.items.push(Object.assign(b, { chairs: clampInt(it.chairs, 1, 14, 6),
-        zone: validZone(it.zone), split, zoneB: split ? validZone(it.zoneB) : "" }));
+      const nb = Object.assign(b, { chairs: clampInt(it.chairs, 1, 14, 6),
+        zone: validZone(it.zone), split, zoneB: split ? validZone(it.zoneB) : "" });
+      if (split && Number.isInteger(it.splitA)) nb.splitA = clampInt(it.splitA, 1, 13, 1);
+      out.items.push(nb);
     } else if (it.type === "table"){
       const t = Object.assign(b, { chairs: clampInt(it.chairs, 1, 40, 20), zone: validZone(it.zone),
         form: it.form === "joined" ? "joined" : "long" });
@@ -806,14 +818,12 @@ function totals(){
    המסגרות, התגיות, המקרא, המקרא המודפס והשיבוץ — כולם מכאן. */
 function halfBox(it, side){
   const b = boxSize(it), L = it.x - b.w / 2, R = it.x + b.w / 2, T = it.y - b.h / 2, B = it.y + b.h / 2;
-  /* חצי A מצויר בצד ימין של הספסל (לפני הסיבוב) — ראו innerFor */
-  const pos = { 0: "r", 90: "b", 180: "l", 270: "t" }[it.rot || 0];
-  const opp = { r: "l", l: "r", t: "b", b: "t" };
-  const w = side === "a" ? pos : opp[pos];
-  if (w === "r") return { l: it.x, r: R, t: T, b: B };
-  if (w === "l") return { l: L, r: it.x, t: T, b: B };
-  if (w === "b") return { l: L, r: R, t: it.y, b: B };
-  return { l: L, r: R, t: T, b: it.y };
+  /* חצי A מצויר בצד ימין של הספסל (לפני הסיבוב) — ראו innerFor; הפיצול לפי מספר הכיסאות בכל צד */
+  const d = splitCut(it), A = side === "a", rot = it.rot || 0;
+  if (rot === 0){ const c = R - d; return A ? { l: c, r: R, t: T, b: B } : { l: L, r: c, t: T, b: B }; }
+  if (rot === 180){ const c = L + d; return A ? { l: L, r: c, t: T, b: B } : { l: c, r: R, t: T, b: B }; }
+  if (rot === 90){ const c = B - d; return A ? { l: L, r: R, t: c, b: B } : { l: L, r: R, t: T, b: c }; }
+  const c = T + d; return A ? { l: L, r: R, t: T, b: c } : { l: L, r: R, t: c, b: B };
 }
 function zonePieces(){
   const out = {};
@@ -1029,14 +1039,16 @@ function chairEl(){
 function innerFor(it){
   if (it.type === "bench"){
     const d = el("div", "bench-inner" + (it.split ? " split" : ""));
+    if (it.split) d.style.setProperty("--sp", (baseSize(it).w - splitCut(it)) + "px");
     d.appendChild(el("div", "bench-bar"));
     const row = el("div", "chair-row");
     for (let i = 0; i < it.chairs; i++) row.appendChild(chairEl());
     d.appendChild(row);
     if (it.zone || it.zoneB){
       const a = it.zone ? zStyle(it.zone) : null, b2 = it.zoneB ? zStyle(it.zoneB) : null;
-      if (it.split) d.style.background =
-        `linear-gradient(to left, ${a ? a.fill : "transparent"} 0 50%, ${b2 ? b2.fill : "transparent"} 50%)`;
+      if (it.split){ const cut = splitCut(it);
+        d.style.background =
+          `linear-gradient(to left, ${a ? a.fill : "transparent"} 0 ${cut}px, ${b2 ? b2.fill : "transparent"} ${cut}px)`; }
       else if (a) d.style.background = a.fill;
       d.style.borderRadius = "8px";
     }
@@ -1167,6 +1179,8 @@ function renderClusters(room, pieces){
           d < 0 ? "−" + (-d) : d > 0 ? "+" + d : "✓"));
       }
       tag.style.left = ((L + R) / 2) + "px"; tag.style.top = ((T + B) / 2) + "px";
+      /* אזור קטן (ספסל אחד או חלק ממנו) — תווית קטנה, שלא תכסה את התווית של הכיתה שלידה */
+      if (Math.max(R - L, B - T) < 130 || Math.min(R - L, B - T) < 70) tag.classList.add("sm");
       room.appendChild(tag);
     }
   }
@@ -1910,6 +1924,14 @@ function openPop(id){
 
   if (it.type === "bench" && it.split){
     const hs = halfSeats(it);
+    if (it.chairs > 1){
+      const row = el("div", "row");
+      row.appendChild(el("span", "rl", "בחצי הימני"));
+      row.appendChild(stepper(hs.a, 1, it.chairs - 1, nv => mutate(s => {
+        const t = s.items.find(i => i.id === id); if (t) t.splitA = nv; })));
+      row.appendChild(el("span", "rl", `בשמאלי ${hs.b}`));
+      pop.appendChild(row);
+    }
     pop.appendChild(el("div", "rl", `חצי ימני (${hs.a} מק׳)`));
     pop.appendChild(zoneGrid(it.zone, z => mutate(s => {
       const t = s.items.find(i => i.id === id); if (t) t.zone = z; })));
